@@ -1,28 +1,195 @@
-<!DOCTYPE html>
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的个人网站</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            text-align: center;
-            background: #f4f6f9;
-            padding: 100px 20px;
-        }
-        h1 {
-            color: #2563eb;
-        }
-        p {
-            color: #555;
-            font-size: 18px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>Sean | Personal Website</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: rgba(20, 31, 50, .78);
+      --panel-solid: #142036;
+      --text: #edf3ff;
+      --muted: #a7b4c9;
+      --line: rgba(180, 200, 230, .16);
+      --accent: #7dd3fc;
+      --accent2: #a5b4fc;
+      --max: 1080px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--text);
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(59,130,246,.20), transparent 38%),
+        radial-gradient(ellipse at 90% 15%, rgba(14,165,233,.13), transparent 32%),
+        var(--bg);
+      font-family: Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.7;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(var(--max), calc(100% - 40px)); margin: auto; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: blur(16px);
+      background: rgba(11,18,32,.78);
+      border-bottom: 1px solid var(--line);
+    }
+    nav { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { font-weight: 750; letter-spacing: .04em; }
+    .brand span { color: var(--accent); }
+    .navlinks { display: flex; flex-wrap: wrap; gap: 22px; color: var(--muted); font-size: .93rem; }
+    .navlinks a:hover { color: var(--accent); }
+    .hero { padding: 100px 0 76px; }
+    .eyebrow { color: var(--accent); font-size: .82rem; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; }
+    h1 { font-size: clamp(2.6rem, 7vw, 5rem); line-height: 1.08; margin: 16px 0; letter-spacing: -.045em; }
+    .gradient { background: linear-gradient(100deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { max-width: 680px; color: var(--muted); font-size: 1.12rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; padding: 10px 17px; border-radius: 999px; border: 1px solid var(--line); font-weight: 650; }
+    .button.primary { color: #07111f; background: var(--accent); border-color: transparent; }
+    section { padding: 56px 0; scroll-margin-top: 82px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+    h2 { font-size: clamp(1.7rem, 4vw, 2.35rem); margin: 0; letter-spacing: -.025em; }
+    .sub { color: var(--muted); margin: 5px 0 0; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 25px; box-shadow: 0 18px 60px rgba(0,0,0,.14); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+    .tag { display: inline-block; border: 1px solid rgba(125,211,252,.28); color: var(--accent); border-radius: 999px; padding: 3px 10px; font-size: .78rem; margin-bottom: 12px; }
+    .card h3 { margin: 0 0 8px; font-size: 1.18rem; }
+    .card p { color: var(--muted); margin: 0; }
+    .internship { border-color: rgba(125,211,252,.3); }
+    .internship-top { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+    .status { white-space: nowrap; color: #fcd34d; font-size: .82rem; }
+    .empty { margin-top: 22px; border: 1px dashed rgba(180,200,230,.28); border-radius: 15px; padding: 24px; color: var(--muted); text-align: center; }
+    .empty strong { display: block; color: var(--text); margin-bottom: 5px; }
+    .task-list { display: grid; gap: 12px; margin-top: 20px; }
+    details.task { border: 1px solid var(--line); border-radius: 14px; background: rgba(7,15,28,.34); overflow: hidden; }
+    details.task summary { cursor: pointer; padding: 15px 18px; font-weight: 650; list-style-position: inside; }
+    .task-body { border-top: 1px solid var(--line); padding: 18px; color: var(--muted); }
+    .code-placeholder { border: 1px dashed var(--line); border-radius: 10px; padding: 14px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: #94a3b8; background: rgba(0,0,0,.15); }
+    footer { border-top: 1px solid var(--line); color: var(--muted); padding: 28px 0 42px; font-size: .9rem; }
+    @media (max-width: 700px) {
+      .hero { padding: 72px 0 50px; }
+      .grid { grid-template-columns: 1fr; }
+      .section-head { display: block; }
+      .navlinks { gap: 12px; font-size: .82rem; }
+      nav { align-items: flex-start; padding: 14px 0; flex-direction: column; }
+    }
+  </style>
 </head>
 <body>
-    <h1>欢迎来到我的个人网站！</h1>
-    <p>这是我的第一个 GitHub Pages 网站。</p>
-    <p>Welcome to my website!</p>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="#home">SEAN<span>.</span></a>
+      <div class="navlinks" aria-label="主导航">
+        <a href="#home">首页</a>
+        <a href="#about">关于</a>
+        <a href="#projects">项目</a>
+        <a href="#internship">测控实习</a>
+        <a href="#notes">笔记</a>
+        <a href="#contact">联系</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap" id="home">
+      <div class="eyebrow">PERSONAL WEBSITE</div>
+      <h1>你好，欢迎来到<br><span class="gradient">我的个人空间。</span></h1>
+      <p class="lead">这里用于整理学习记录、课程作业与项目实践。内容将持续更新。</p>
+      <div class="actions">
+        <a class="button primary" href="#projects">浏览内容</a>
+        <a class="button" href="#internship">查看测控实习</a>
+      </div>
+    </section>
+
+    <section class="wrap" id="about">
+      <div class="section-head">
+        <div><h2>关于本站</h2><p class="sub">About</p></div>
+      </div>
+      <div class="card">
+        <p>这是一个个人学习与作品展示页面。你可以在这里查看课程作业、编程练习和项目资料。具体个人介绍可在后续补充。</p>
+      </div>
+    </section>
+
+    <section class="wrap" id="projects">
+      <div class="section-head">
+        <div><h2>项目与实践</h2><p class="sub">Projects</p></div>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <span class="tag">PROJECTS</span>
+          <h3>项目展示</h3>
+          <p>用于放置个人项目的简介、成果页面和相关资料。项目内容待补充。</p>
+        </article>
+        <article class="card">
+          <span class="tag">COURSEWORK</span>
+          <h3>课程作业</h3>
+          <p>用于整理其他课程的作业、报告或演示页面。具体内容待补充。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap" id="internship">
+      <div class="section-head">
+        <div><h2>测控实习</h2><p class="sub">Measurement and Control Engineering Internship</p></div>
+      </div>
+      <div class="card internship">
+        <div class="internship-top">
+          <div>
+            <span class="tag">C++ PROGRAMMING</span>
+            <h3>实习任务与代码记录</h3>
+            <p>本板块按实习任务分别整理题目要求、C++ 源代码和运行结果。任务名称与数量将在资料补充后按实际内容录入。</p>
+          </div>
+          <span class="status">内容待补充</span>
+        </div>
+        <div class="empty">
+          <strong>任务列表尚未添加</strong>
+          收到实际任务题目后，会在这里逐项建立任务卡片；不会预设或编造任务内容。
+        </div>
+        <div class="task-list">
+          <details class="task">
+            <summary>任务卡片模板（占位）</summary>
+            <div class="task-body">
+              <p><strong>任务名称：</strong>待补充</p>
+              <p><strong>任务要求：</strong>待补充</p>
+              <p><strong>C++ 源代码：</strong></p>
+              <div class="code-placeholder">// 收到对应代码后放在这里</div>
+              <p><strong>运行结果：</strong>待补充</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="notes">
+      <div class="section-head">
+        <div><h2>学习笔记</h2><p class="sub">Notes</p></div>
+      </div>
+      <div class="card">
+        <p>用于整理课程笔记、知识总结与学习资料。内容待补充。</p>
+      </div>
+    </section>
+
+    <section class="wrap" id="contact">
+      <div class="section-head">
+        <div><h2>联系</h2><p class="sub">Contact</p></div>
+      </div>
+      <div class="card">
+        <p>联系方式可在后续补充。暂不展示未确认的个人信息。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap">© <span id="year"></span> Sean · Built with HTML & CSS</div></footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
 </body>
 </html>
+'''
+
+path = Path("/mnt/data/index.html")
+path.write_text(html, encoding="utf-8")
+print(f"已生成：{path}（{path.stat().st_size:,} bytes）")
